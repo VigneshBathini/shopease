@@ -1,6 +1,11 @@
 {
   "expo": {
     "name": "ShopEase",
+    "scheme": "shopease",
+    "plugins": [
+      "expo-router",
+      "expo-font"
+    ],
     "slug": "ShopEase",
     "version": "1.0.0",
     "orientation": "portrait",

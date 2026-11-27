@@ -1,0 +1,12 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { create } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware';
+import { Product } from '../../products/types';
+import { discountedPrice, minimumQuantity, validateQuantity } from '../utils/validation';
+export type CartLine={product:Product;quantity:number};
+type State={items:CartLine[]; hydrated:boolean; setHydrated:(v:boolean)=>void; add:(p:Product)=>string|null; remove:(id:number)=>void; setQuantity:(id:number,q:number)=>string|null; move:(line:CartLine)=>void; clear:()=>void};
+export const useCartStore=create<State>()(persist((set,get)=>({items:[],hydrated:false,setHydrated:(v)=>set({hydrated:v}),add:(p)=>{const old=get().items.find(x=>x.product.id===p.id); const q=old?old.quantity+minimumQuantity(p):minimumQuantity(p); const error=validateQuantity(p,q); if(error)return error; set(s=>({items:old?s.items.map(x=>x.product.id===p.id?{...x,quantity:q}:x):[...s.items,{product:p,quantity:q}]}));return null;},remove:(id)=>set(s=>({items:s.items.filter(x=>x.product.id!==id)})),setQuantity:(id,q)=>{const line=get().items.find(x=>x.product.id===id);if(!line)return null;const error=validateQuantity(line.product,q);if(error)return error;set(s=>({items:s.items.map(x=>x.product.id===id?{...x,quantity:q}:x)}));return null;},move:(line)=>set(s=>({items:s.items.filter(x=>x.product.id!==line.product.id)})),clear:()=>set({items:[]})}),{name:'shopease-cart-v1',storage:createJSONStorage(()=>AsyncStorage),partialize:s=>({items:s.items}),onRehydrateStorage:()=>s=>s?.setHydrated(true)}));
+export const cartUnits=(items:CartLine[])=>items.reduce((n,x)=>n+x.quantity,0);
+export const cartOriginal=(items:CartLine[])=>items.reduce((n,x)=>n+x.product.price*x.quantity,0);
+export const cartSubtotal=(items:CartLine[])=>items.reduce((n,x)=>n+discountedPrice(x.product)*x.quantity,0);
+export const cartDiscount=(items:CartLine[])=>cartOriginal(items)-cartSubtotal(items);
