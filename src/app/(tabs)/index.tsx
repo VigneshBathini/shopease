@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useCategories, useProducts } from '../../features/products/hooks/useProducts';
 import { ProductSortField, ProductSortOrder } from '../../features/products/api';
 import { ProductCard } from '../../features/products/components/ProductCard';
-import { Button, EmptyState, LoadingState, SearchBar } from '../../shared/components/ui';
+import { Button, EmptyState, ListLoadingFooter, LoadingState, SearchBar } from '../../shared/components/ui';
 import { useFavouriteStore } from '../../features/favourites/store';
 import { colors } from '../../core/theme';
 
@@ -77,7 +77,7 @@ export default function ProductsScreen() {
       renderItem={({ item }) => <ProductCard product={item} onPress={() => router.push(`/product/${item.id}`)} favourite={favourites.some((saved) => saved.id === item.id)} onFavourite={() => toggle(item)} />}
       onEndReached={() => { if (hasNextPage && !isFetchingNextPage) void fetchNextPage(); }}
       onEndReachedThreshold={0.55}
-      ListFooterComponent={isFetchingNextPage ? <Text style={s.footer}>Finding more for you...</Text> : undefined}
+      ListFooterComponent={isFetchingNextPage ? <ListLoadingFooter label="Loading more products..." /> : undefined}
       refreshing={false}
       onRefresh={() => void refetch()}
     />}
