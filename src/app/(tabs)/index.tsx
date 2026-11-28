@@ -98,7 +98,9 @@ export default function ProductsScreen() {
       }
     }
 
-    const shouldShow = offset < 16 || (scrollDirection.value < 0 && scrollMovement.value < -8);
+    // Reveal as soon as an upward gesture starts; tiny reverse scroll events are
+    // common on Android, so waiting for an accumulated distance can miss them.
+    const shouldShow = offset <= 48 || (filtersHidden.value && direction < 0);
     const shouldHide = offset > 48 && scrollDirection.value > 0 && scrollMovement.value > 8;
     const nextHidden = shouldHide ? true : shouldShow ? false : filtersHidden.value;
 
@@ -113,7 +115,8 @@ export default function ProductsScreen() {
   });
 
   const onFiltersLayout = (event: LayoutChangeEvent) => {
-    filtersHeight.value = event.nativeEvent.layout.height;
+    const height = event.nativeEvent.layout.height;
+    if (height > 0) filtersHeight.value = height;
   };
 
   return <SafeAreaView style={s.safe} edges={['top']}>
