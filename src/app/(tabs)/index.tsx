@@ -8,7 +8,8 @@ import { runOnJS } from 'react-native-worklets';
 import { useCategories, useProducts } from '../../features/products/hooks/useProducts';
 import { ProductSortField, ProductSortOrder } from '../../features/products/api';
 import { ProductCard } from '../../features/products/components/ProductCard';
-import { Button, EmptyState, ListLoadingFooter, LoadingState, SearchBar } from '../../shared/components/ui';
+import { ProductCardSkeleton } from '../../features/products/components/ProductCardSkeleton';
+import { Button, EmptyState, ListLoadingFooter, SearchBar } from '../../shared/components/ui';
 import { useFavouriteStore } from '../../features/favourites/store';
 import { useChromeStore } from '../../shared/store/chrome';
 import { colors } from '../../core/theme';
@@ -20,6 +21,7 @@ const sortOptions: { label: string; sortBy?: ProductSortField; order?: ProductSo
   { label: 'Rating', sortBy: 'rating', order: 'desc' },
   { label: 'Title A-Z', sortBy: 'title', order: 'asc' },
 ];
+const loadingCards = [0, 1, 2, 3, 4, 5];
 
 export default function ProductsScreen() {
   const [search, setSearch] = useState('');
@@ -150,7 +152,17 @@ export default function ProductsScreen() {
       </View>
       </View>
     </Animated.View>
-    {isLoading ? <LoadingState /> : isError ? <View style={s.errorState}>
+    {isLoading ? <Animated.FlatList
+      data={loadingCards}
+      numColumns={2}
+      keyExtractor={(item) => `loading-${item}`}
+      contentContainerStyle={s.grid}
+      columnWrapperStyle={s.columns}
+      renderItem={() => <ProductCardSkeleton />}
+      onScroll={handleProductsScroll}
+      scrollEventThrottle={16}
+      accessibilityLabel="Loading products"
+    /> : isError ? <View style={s.errorState}>
       <EmptyState title="Couldn't load products" body={errorMessage} icon="cloud-offline-outline" />
       <View style={s.retry}><Button label="Try again" onPress={() => void refetch()} /></View>
     </View> : products.length === 0 ? <EmptyState title="No products found" body="Try another search or category." icon="search-outline" /> : <Animated.FlatList

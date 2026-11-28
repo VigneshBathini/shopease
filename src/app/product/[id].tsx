@@ -6,7 +6,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { useProduct } from '../../features/products/hooks/useProducts';
 import { useCartStore } from '../../features/cart/store';
 import { useFavouriteStore } from '../../features/favourites/store';
-import { AlertDialog, Button, EmptyState, LoadingState, PriceDisplay } from '../../shared/components/ui';
+import { AlertDialog, Button, EmptyState, PriceDisplay } from '../../shared/components/ui';
+import { ProductDetailsSkeleton } from '../../shared/components/ProductDetailsSkeleton';
 import { colors } from '../../core/theme';
 
 const width = Dimensions.get('window').width;
@@ -24,7 +25,7 @@ export default function ProductDetails() {
   const carousel = useRef<ScrollViewInstance>(null);
   const images = useMemo(() => product?.images?.length ? product.images : [product?.thumbnail ?? ''], [product]);
 
-  if (isLoading) return <SafeAreaView style={s.safe} edges={['top', 'bottom']}><LoadingState /></SafeAreaView>;
+  if (isLoading) return <SafeAreaView style={s.safe} edges={['top', 'bottom']}><ProductDetailsSkeleton /></SafeAreaView>;
   if (isError || !product) return <SafeAreaView style={s.safe} edges={['top', 'bottom']}>
     <EmptyState title="Product unavailable" body={getProductErrorMessage(error)} icon="cloud-offline-outline" />
     <View style={s.retry}><Button label="Try again" onPress={() => void refetch()} /></View>
