@@ -75,45 +75,60 @@ export default function ProductsScreen() {
     transform: [{ translateY: withTiming(filtersHidden.value ? -10 : 0, { duration: 240, easing: Easing.out(Easing.cubic) }) }],
   }));
 
-  const handleProductsScroll = useAnimatedScrollHandler((event) => {
-    const offset = Math.max(0, event.contentOffset.y);
-    if (!hasReceivedScroll.value) {
-      // Seed direction tracking without interpreting a restored offset as a swipe.
+  const handleProductsScroll = useAnimatedScrollHandler({
+    onBeginDrag: (event) => {
+      const offset = Math.max(0, event.contentOffset.y);
+      // Start direction tracking from the drag itself so the first movement is
+      // not consumed as an initialization event.
+      // eslint-disable-next-line react-hooks/immutability
+      lastScrollOffset.value = offset;
       // eslint-disable-next-line react-hooks/immutability
       hasReceivedScroll.value = true;
       // eslint-disable-next-line react-hooks/immutability
-      lastScrollOffset.value = offset;
-      return;
-    }
-
-    const movement = offset - lastScrollOffset.value;
-    const direction = Math.sign(movement);
-    if (direction !== 0) {
-      if (direction !== scrollDirection.value) {
-        // Start a fresh gesture distance when the user reverses scroll direction.
-        // eslint-disable-next-line react-hooks/immutability
-        scrollDirection.value = direction;
-        // eslint-disable-next-line react-hooks/immutability
-        scrollMovement.value = movement;
-      } else {
-        scrollMovement.value += movement;
-      }
-    }
-
-    // Reveal as soon as an upward gesture starts; tiny reverse scroll events are
-    // common on Android, so waiting for an accumulated distance can miss them.
-    const shouldShow = offset <= 48 || (filtersHidden.value && direction < 0);
-    const shouldHide = offset > 48 && scrollDirection.value > 0 && scrollMovement.value > 8;
-    const nextHidden = shouldHide ? true : shouldShow ? false : filtersHidden.value;
-
-    if (nextHidden !== filtersHidden.value) {
-      // Reanimated shared values are intentionally mutable inside UI worklets.
+      scrollDirection.value = 0;
       // eslint-disable-next-line react-hooks/immutability
-      filtersHidden.value = nextHidden;
-      runOnJS(setTabBarHidden)(nextHidden);
       scrollMovement.value = 0;
-    }
-    lastScrollOffset.value = offset;
+    },
+    onScroll: (event) => {
+      const offset = Math.max(0, event.contentOffset.y);
+      if (!hasReceivedScroll.value) {
+        // Seed direction tracking without interpreting a restored offset as a swipe.
+        // eslint-disable-next-line react-hooks/immutability
+        hasReceivedScroll.value = true;
+        // eslint-disable-next-line react-hooks/immutability
+        lastScrollOffset.value = offset;
+        return;
+      }
+
+      const movement = offset - lastScrollOffset.value;
+      const direction = Math.sign(movement);
+      if (direction !== 0) {
+        if (direction !== scrollDirection.value) {
+          // Start a fresh gesture distance when the user reverses scroll direction.
+          // eslint-disable-next-line react-hooks/immutability
+          scrollDirection.value = direction;
+          // eslint-disable-next-line react-hooks/immutability
+          scrollMovement.value = movement;
+        } else {
+          scrollMovement.value += movement;
+        }
+      }
+
+      // Reveal on the first upward movement. Downward movement has a short
+      // threshold to avoid hiding the controls from small touch jitter.
+      const shouldShow = offset <= 48 || direction < 0;
+      const shouldHide = offset > 48 && scrollDirection.value > 0 && scrollMovement.value > 8;
+      const nextHidden = shouldHide ? true : shouldShow ? false : filtersHidden.value;
+
+      if (nextHidden !== filtersHidden.value) {
+        // Reanimated shared values are intentionally mutable inside UI worklets.
+        // eslint-disable-next-line react-hooks/immutability
+        filtersHidden.value = nextHidden;
+        runOnJS(setTabBarHidden)(nextHidden);
+        scrollMovement.value = 0;
+      }
+      lastScrollOffset.value = offset;
+    },
   });
 
   const onFiltersLayout = (event: LayoutChangeEvent) => {
