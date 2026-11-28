@@ -3,12 +3,15 @@ import { Tabs } from 'expo-router';
 import { BottomTabBar } from 'expo-router/tabs';
 import { Ionicons } from '@expo/vector-icons';
 import Animated, { Easing, interpolate, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCartStore, cartUnits } from '../../features/cart/store';
 import { useFavouriteStore } from '../../features/favourites/store';
 import { colors } from '../../core/theme';
 import { useChromeStore } from '../../shared/store/chrome';
 
 export default function TabLayout() {
+  const { bottom: bottomInset } = useSafeAreaInsets();
+  const tabBarHeight = 78 + bottomInset;
   const count = useCartStore((state) => cartUnits(state.items));
   const favouritesCount = useFavouriteStore((state) => state.items.length);
   const tabBarHidden = useChromeStore((state) => state.tabBarHidden);
@@ -22,7 +25,8 @@ export default function TabLayout() {
   }, [tabBarHidden, tabBarProgress]);
 
   const animatedTabBarStyle = useAnimatedStyle(() => ({
-    height: interpolate(tabBarProgress.value, [0, 1], [78, 0]),
+    height: interpolate(tabBarProgress.value, [0, 1], [tabBarHeight, 0]),
+    backgroundColor: '#fff',
     opacity: 1 - tabBarProgress.value,
     overflow: 'hidden',
     transform: [{ translateY: interpolate(tabBarProgress.value, [0, 1], [0, 18]) }],
@@ -40,9 +44,9 @@ export default function TabLayout() {
         tabBarActiveTintColor: colors.purple,
         tabBarInactiveTintColor: '#A6A1AD',
         tabBarStyle: {
-          height: 78,
+          height: tabBarHeight,
           paddingTop: 10,
-          paddingBottom: 12,
+          paddingBottom: 12 + bottomInset,
           borderTopColor: '#F0EDF4',
           backgroundColor: '#fff',
         },

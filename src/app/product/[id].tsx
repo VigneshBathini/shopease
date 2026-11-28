@@ -24,8 +24,8 @@ export default function ProductDetails() {
   const carousel = useRef<ScrollViewInstance>(null);
   const images = useMemo(() => product?.images?.length ? product.images : [product?.thumbnail ?? ''], [product]);
 
-  if (isLoading) return <SafeAreaView style={s.safe}><LoadingState /></SafeAreaView>;
-  if (isError || !product) return <SafeAreaView style={s.safe}>
+  if (isLoading) return <SafeAreaView style={s.safe} edges={['top', 'bottom']}><LoadingState /></SafeAreaView>;
+  if (isError || !product) return <SafeAreaView style={s.safe} edges={['top', 'bottom']}>
     <EmptyState title="Product unavailable" body={getProductErrorMessage(error)} icon="cloud-offline-outline" />
     <View style={s.retry}><Button label="Try again" onPress={() => void refetch()} /></View>
   </SafeAreaView>;
@@ -43,7 +43,7 @@ export default function ProductDetails() {
       : { title: 'Added to cart', message: `${product.title} is in your cart.`, variant: 'success' });
   };
 
-  return <SafeAreaView style={s.safe} edges={['top']}>
+  return <SafeAreaView style={s.safe} edges={['top', 'bottom']}>
     <View style={s.top}>
       <Pressable accessibilityRole="button" accessibilityLabel="Go back" onPress={() => router.back()} style={s.circle}><Ionicons name="arrow-back" size={19} color={colors.ink} /></Pressable>
       <Text style={s.topLabel}>PRODUCT DETAILS</Text>
