@@ -144,27 +144,27 @@ export default function ProductsScreen() {
     <View style={s.search}><SearchBar value={search} onChange={setSearch} /></View>
     <Animated.View style={[s.collapsibleFilters, filtersAnimatedStyle]}>
       <View onLayout={onFiltersLayout}>
-      <View style={s.catHead}><Text style={s.section}>Categories</Text><Text style={s.hint}>Explore your style</Text></View>
-      <FlatList
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        data={['All', ...categories]}
-        keyExtractor={(item) => item}
-        style={s.catList}
-        contentContainerStyle={s.categoryContent}
-        renderItem={({ item }) => {
-          const selected = category === '' ? item === 'All' : item === category;
-          return <Pressable accessibilityRole="button" accessibilityState={{ selected }} onPress={() => setCategory(item === 'All' ? '' : item)} style={[s.chip, selected && s.chipOn]}>
-            <Text numberOfLines={1} style={[s.chipText, selected && s.chipTextOn]}>{item.split('-').map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(' ')}</Text>
-          </Pressable>;
-        }}
-      />
-      <View style={s.productsHeader}>
-        <Text style={s.section}>For you <Text style={s.number}>{totalProducts}</Text></Text>
-        <Pressable accessibilityRole="button" accessibilityLabel={`Sort products. Current sort: ${selectedSort.label}`} onPress={() => setSortIndex((index) => (index + 1) % sortOptions.length)} style={s.sort}>
-          <Ionicons name="swap-vertical" size={14} color={colors.purple} /><Text style={s.sortText}>{selectedSort.label}</Text>
-        </Pressable>
-      </View>
+        <View style={s.catHead}><Text style={s.section}>Categories</Text><Text style={s.hint}>Explore your style</Text></View>
+        <FlatList
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          data={['All', ...categories]}
+          keyExtractor={(item) => item}
+          style={s.catList}
+          contentContainerStyle={s.categoryContent}
+          renderItem={({ item }) => {
+            const selected = category === '' ? item === 'All' : item === category;
+            return <Pressable accessibilityRole="button" accessibilityState={{ selected }} onPress={() => setCategory(item === 'All' ? '' : item)} style={[s.chip, selected && s.chipOn]}>
+              <Text numberOfLines={1} style={[s.chipText, selected && s.chipTextOn]}>{item.split('-').map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(' ')}</Text>
+            </Pressable>;
+          }}
+        />
+        <View style={s.productsHeader}>
+          <Text style={s.section}>For you <Text style={s.number}>{totalProducts}</Text></Text>
+          <Pressable accessibilityRole="button" accessibilityLabel={`Sort products. Current sort: ${selectedSort.label}`} onPress={() => setSortIndex((index) => (index + 1) % sortOptions.length)} style={s.sort}>
+            <Ionicons name="swap-vertical" size={14} color={colors.purple} /><Text style={s.sortText}>{selectedSort.label}</Text>
+          </Pressable>
+        </View>
       </View>
     </Animated.View>
     {isLoading ? <Animated.FlatList

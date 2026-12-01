@@ -29,24 +29,98 @@ export default function FavouritesScreen() {
     return filtered.slice(0, visible);
   }, [saved, query, sort, visible]);
 
-  return <SafeAreaView style={s.safe} edges={['top']}>
-    <View style={s.header}><View><Text style={s.kicker}>THE GOOD STUFF</Text><Text style={s.title}>Saved <Text style={s.count}>{hydrated ? `(${saved.length})` : ''}</Text></Text></View></View>
-    <View style={s.search}><SearchBar value={query} onChange={(value) => { setQuery(value); setVisible(10); }} placeholder="Search saved items" /></View>
-    <View style={s.sub}><Text style={s.subTitle}>Your favourites</Text><Text onPress={() => { setSort((sort + 1) % sorts.length); setVisible(10); }} style={s.sort}>Sort: {sorts[sort]}</Text></View>
-    {!hydrated ? <FlatList
-      data={skeletonItems}
-      numColumns={2}
-      keyExtractor={(item) => `saved-skeleton-${item}`}
-      contentContainerStyle={s.grid}
-      columnWrapperStyle={{ gap: 12 }}
-      renderItem={() => <ProductCardSkeleton />}
-      showsVerticalScrollIndicator={false}
-    /> : saved.length === 0 ? <EmptyState title="No favourites yet" body="Tap the heart on a product to save it for later." icon="heart-outline" />
-      : data.length === 0 ? <EmptyState title="No matches" body="Try a different search term." icon="search-outline" />
-        : <FlatList data={data} numColumns={2} keyExtractor={(product) => String(product.id)} contentContainerStyle={s.grid} columnWrapperStyle={{ gap: 12 }} renderItem={({ item }) => <ProductCard product={item} onPress={() => router.push(`/product/${item.id}`)} favourite onFavourite={() => remove(item.id)} onAddToCart={() => { const error = addCart(item); setDialog(error ? { title: 'Unable to add item', message: error, variant: 'error' } : { title: 'Added to cart', message: item.title, variant: 'success' }); }} />} onEndReached={() => setVisible((count) => Math.min(count + 10, saved.length))} onEndReachedThreshold={0.4} ListFooterComponent={visible < saved.length ? <ListLoadingFooter label="Loading more saved items..." /> : undefined} />}
-    {hydrated && <View style={s.footerAction}><Text style={s.footerCount}>{saved.length} item{saved.length === 1 ? '' : 's'} saved</Text></View>}
-    <AlertDialog visible={dialog !== null} title={dialog?.title ?? ''} message={dialog?.message ?? ''} variant={dialog?.variant ?? 'success'} onClose={() => setDialog(null)} />
-  </SafeAreaView>;
+  return (
+    <SafeAreaView style={s.safe} edges={['top']}>
+      <View style={s.header}>
+        <View>
+          <Text style={s.kicker}>THE GOOD STUFF</Text>
+          <Text style={s.title}>
+            Saved <Text style={s.count}>{hydrated ? `(${saved.length})` : ''}</Text>
+          </Text>
+        </View>
+      </View>
+      <View style={s.search}>
+        <SearchBar
+          value={query}
+          onChange={(value) => {
+            setQuery(value);
+            setVisible(10);
+          }}
+          placeholder="Search saved items"
+        />
+      </View>
+      <View style={s.sub}>
+        <Text style={s.subTitle}>Your favourites</Text>
+        <Text
+          onPress={() => {
+            setSort((sort + 1) % sorts.length);
+            setVisible(10);
+          }}
+          style={s.sort}
+        >
+          Sort: {sorts[sort]}
+        </Text>
+      </View>
+
+      {!hydrated ? (
+        <FlatList
+          data={skeletonItems}
+          numColumns={2}
+          keyExtractor={(item) => `saved-skeleton-${item}`}
+          contentContainerStyle={s.grid}
+          columnWrapperStyle={s.columns}
+          renderItem={() => <ProductCardSkeleton />}
+          showsVerticalScrollIndicator={false}
+        />
+      ) : saved.length === 0 ? (
+        <EmptyState title="No favourites yet" body="Tap the heart on a product to save it for later." icon="heart-outline" />
+      ) : data.length === 0 ? (
+        <EmptyState title="No matches" body="Try a different search term." icon="search-outline" />
+      ) : (
+        <FlatList
+          data={data}
+          numColumns={2}
+          keyExtractor={(product) => String(product.id)}
+          contentContainerStyle={s.grid}
+          columnWrapperStyle={s.columns}
+          renderItem={({ item }) => (
+            <ProductCard
+              product={item}
+              onPress={() => router.push(`/product/${item.id}`)}
+              favourite
+              onFavourite={() => remove(item.id)}
+              onAddToCart={() => {
+                const error = addCart(item);
+                setDialog(error
+                  ? { title: 'Unable to add item', message: error, variant: 'error' }
+                  : { title: 'Added to cart', message: item.title, variant: 'success' });
+              }}
+            />
+          )}
+          onEndReached={() => setVisible((count) => Math.min(count + 10, saved.length))}
+          onEndReachedThreshold={0.4}
+          ListFooterComponent={visible < saved.length
+            ? <ListLoadingFooter label="Loading more saved items..." />
+            : undefined}
+        />
+      )}
+
+      {hydrated && (
+        <View style={s.footerAction}>
+          <Text style={s.footerCount}>
+            {saved.length} item{saved.length === 1 ? '' : 's'} saved
+          </Text>
+        </View>
+      )}
+      <AlertDialog
+        visible={dialog !== null}
+        title={dialog?.title ?? ''}
+        message={dialog?.message ?? ''}
+        variant={dialog?.variant ?? 'success'}
+        onClose={() => setDialog(null)}
+      />
+    </SafeAreaView>
+  );
 }
 
 const s = StyleSheet.create({
@@ -60,6 +134,7 @@ const s = StyleSheet.create({
   subTitle: { fontSize: 16, fontWeight: '800', color: colors.ink },
   sort: { color: colors.purple, fontWeight: '700', fontSize: 12, backgroundColor: colors.pale, paddingHorizontal: 11, paddingVertical: 8, borderRadius: 10 },
   grid: { paddingHorizontal: 16, paddingBottom: 12 },
+  columns: { gap: 12 },
   footerAction: { paddingHorizontal: 20, paddingBottom: 6 },
   footerCount: { textAlign: 'center', fontSize: 11, color: colors.muted },
 });
